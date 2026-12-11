@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harcama Takipçisi</title>
+  <style>
+    :root{
+      --bg:#f4f8ff; --card:#ffffff; --text:#13213c; --muted:#60708a;
+      --blue:#2563eb; --blue2:#1d4ed8; --green:#16a34a; --red:#dc2626; --line:#dbe5f4;
+      --shadow:0 12px 30px rgba(37,99,235,.08);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:linear-gradient(180deg,#f7fbff, #eef5ff);color:var(--text)}
+    .wrap{max-width:1280px;margin:0 auto;padding:24px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .brand{display:flex;gap:12px;align-items:center;font-weight:800;font-size:28px;color:#0f1f4b}
+    .badge{padding:6px 10px;border-radius:999px;background:#e9efff;color:var(--blue2);font-size:12px;font-weight:700}
+    .hero{display:grid;grid-template-columns:1.5fr .9fr;gap:18px}
+    .card{background:var(--card);border:1px solid rgba(219,229,244,.9);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .hero-left{padding:28px;background:linear-gradient(135deg,#e6f0ff,#dcecff)}
+    h1{margin:0 0 12px;font-size:54px;line-height:1.02}
+    p{line-height:1.6;color:var(--muted)}
+    .btn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:16px;padding:14px 18px;background:linear-gradient(180deg,var(--blue),var(--blue2));color:#fff;font-size:18px;font-weight:700;cursor:pointer;text-decoration:none}
+    .tech{padding:24px}
+    .tech h2,.section h2{margin:0 0 18px;font-size:24px}
+    .chips{display:flex;flex-wrap:wrap;gap:10px}
+    .chip{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#f8fbff;font-weight:700}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:18px 0}
+    .stat{padding:22px}
+    .stat .label{color:var(--muted);font-weight:700;margin-bottom:10px}
+    .stat .val{font-size:30px;font-weight:900}
+    .green{color:var(--green)} .red{color:var(--red)} .blue{color:var(--blue2)}
+    .grid{display:grid;grid-template-columns:1.1fr 1fr 1.1fr;gap:18px;align-items:start}
+    .section{padding:22px}
+    label{display:block;font-weight:700;margin:14px 0 8px}
+    input,select,textarea{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;font:inherit}
+    textarea{min-height:92px;resize:vertical}
+    .type-row,.filter-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .toggle{display:flex;gap:10px}
+    .toggle button{flex:1;padding:12px;border:1px solid var(--line);border-radius:14px;background:#f7fbff;font-weight:800;cursor:pointer}
+    .toggle .active.income{border-color:#16a34a;background:#ebfdf2;color:#15803d}
+    .toggle .active.expense{border-color:#dc2626;background:#fff1f2;color:#b91c1c}
+    .full{width:100%}
+    .list{display:flex;flex-direction:column;gap:10px}
+    .item{display:flex;justify-content:space-between;align-items:center;padding:14px 14px;border-radius:16px;background:#f8fbff;border:1px solid var(--line)}
+    .item b{display:block;font-size:16px}
+    .meta{font-size:13px;color:var(--muted);margin-top:3px}
+    .amount{font-weight:900;font-size:18px}
+    .small{font-size:13px;color:var(--muted)}
+    .charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+    .donut{width:210px;height:210px;border-radius:50%;background:conic-gradient(#2563eb 0 40%, #8b5cf6 40% 60%, #f59e0b 60% 75%, #10b981 75% 88%, #f43f5e 88% 100%);position:relative;margin:8px auto 14px}
+    .donut::after{content:"";position:absolute;inset:34px;background:#fff;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line)}
+    .center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:1;font-weight:900}
+    .legend{display:grid;gap:10px}
+    .legend-row{display:flex;justify-content:space-between;align-items:center}
+    .dot{width:12px;height:12px;border-radius:999px;display:inline-block;margin-right:8px}
+    .actions{display:flex;gap:10px;margin-top:14px}
+    .ghost{background:#eff6ff;color:var(--blue2)}
+    .danger{background:#fff1f2;color:#b91c1c}
+    .empty{padding:18px;border:1px dashed var(--line);border-radius:16px;color:var(--muted);text-align:center}
+    @media (max-width: 1100px){
+      .hero,.grid,.stats,.charts{grid-template-columns:1fr}
+      h1{font-size:40px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">💼 Harcama Takipçisi <span class="badge">AI Destekli</span></div>
+      <div class="small">LocalStorage • HTML/CSS/JS</div>
+    </div>
+
+    <div class="hero">
+      <div class="card hero-left">
+        <h1>Gelir ve giderlerini tek yerde takip et.</h1>
+        <p>Harcamalarını ekle, filtrele, kategori bazında incele ve verilerini tarayıcıda sakla. Bu proje web geliştirme yönergesine uygun, tek dosyada çalışan bir demo uygulamasıdır.</p>
+        <a class="btn" href="#form">+ Yeni İşlem Ekle</a>
+      </div>
+      <div class="card tech">
+        <h2>Kullanılan Teknolojiler</h2>
+        <div class="chips">
+          <div class="chip">HTML</div><div class="chip">CSS</div><div class="chip">JavaScript</div><div class="chip">LocalStorage</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="card stat"><div class="label">Toplam Gelir</div><div class="val green" id="incomeVal">₺0,00</div></div>
+      <div class="card stat"><div class="label">Toplam Gider</div><div class="val red" id="expenseVal">₺0,00</div></div>
+      <div class="card stat"><div class="label">Bakiye</div><div class="val blue" id="balanceVal">₺0,00</div></div>
+      <div class="card stat"><div class="label">İşlem Sayısı</div><div class="val blue" id="countVal">0</div></div>
+    </div>
+
+    <div class="grid">
+      <div class="card section" id="form">
+        <h2>Yeni İşlem</h2>
+        <div class="toggle">
+          <button id="incomeBtn" class="active income" type="button">Gelir</button>
+          <button id="expenseBtn" class="expense" type="button">Gider</button>
+        </div>
+        <label for="amount">Tutar (₺)</label>
+        <input id="amount" type="number" min="0" step="0.01" placeholder="0,00" />
+        <label for="category">Kategori</label>
+        <select id="category">
+          <option>Maas</option><option>Kira</option><option>Market</option><option>Yeme-İçme</option><option>Ulaşım</option><option>Diğer</option>
+        </select>
+        <label for="note">Açıklama</label>
+        <textarea id="note" placeholder="Açıklama girin..."></textarea>
+        <div class="actions">
+          <button class="btn full" id="addBtn" type="button">İşlem Ekle</button>
+          <button class="btn ghost" id="resetBtn" type="button">Temizle</button>
+        </div>
+      </div>
+
+      <div class="card section">
+        <h2>Filtreler</h2>
+        <div class="filter-row">
+          <select id="typeFilter">
+            <option value="all">Tümü</option>
+            <option value="income">Gelir</option>
+            <option value="expense">Gider</option>
+          </select>
+          <input id="search" placeholder="Ara..." />
+        </div>
+        <div class="charts">
+          <div>
+            <h2>Kategori Dağılımı</h2>
+            <div class="donut"><div class="center"><div id="chartTotal">₺0</div><div class="small">Toplam Gider</div></div></div>
+          </div>
+          <div>
+            <h2>Kategori Yüzdeleri</h2>
+            <div class="legend" id="legend"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section">
+        <h2>İşlem Listesi</h2>
+        <div class="list" id="list"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const storageKey = "harcamaTakipVerileri-v1";
+let mode = "income";
+
+const sample = [
+  {id: crypto.randomUUID(), type:"income", amount:25000, category:"Maas", note:"Kasım maaşı", date:"2026-11-25"},
+  {id: crypto.randomUUID(), type:"expense", amount:5000, category:"Kira", note:"Ev kirası", date:"2026-11-24"},
+  {id: crypto.randomUUID(), type:"expense", amount:2400, category:"Market", note:"Haftalık alışveriş", date:"2026-11-22"},
+  {id: crypto.randomUUID(), type:"expense", amount:1200, category:"Yeme-İçme", note:"Dışarıda yemek", date:"2026-11-20"},
+  {id: crypto.randomUUID(), type:"expense", amount:1550, category:"Ulaşım", note:"Aylık ulaşım", date:"2026-11-18"},
+  {id: crypto.randomUUID(), type:"expense", amount:2280, category:"Diğer", note:"Ek harcamalar", date:"2026-11-16"},
+];
+
+const $ = (id) => document.getElementById(id);
+const money = (n) => new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY"}).format(n);
+
+function load(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    return Array.isArray(saved) && saved.length ? saved : sample;
+  } catch { return sample; }
+}
+function save(){ localStorage.setItem(storageKey, JSON.stringify(data)); }
+
+let data = load();
+render();
+
+$("incomeBtn").onclick = () => setMode("income");
+$("expenseBtn").onclick = () => setMode("expense");
+$("addBtn").onclick = addItem;
+$("resetBtn").onclick = () => {
+  $("amount").value = "";
+  $("note").value = "";
+  $("category").value = "Maas";
+};
+$("typeFilter").onchange = render;
+$("search").oninput = render;
+
+function setMode(m){
+  mode = m;
+  $("incomeBtn").classList.toggle("active", m==="income");
+  $("incomeBtn").classList.toggle("income", m==="income");
+  $("expenseBtn").classList.toggle("active", m==="expense");
+  $("expenseBtn").classList.toggle("expense", m==="expense");
+}
+
+function addItem(){
+  const amount = Number($("amount").value);
+  if (!amount || amount <= 0) return alert("Lütfen geçerli bir tutar gir.");
+  data.unshift({
+    id: crypto.randomUUID(),
+    type: mode,
+    amount,
+    category: $("category").value,
+    note: $("note").value.trim() || (mode === "income" ? "Gelir" : "Gider"),
+    date: new Date().toISOString().slice(0,10)
+  });
+  save();
+  $("amount").value = "";
+  $("note").value = "";
+  render();
+}
+
+function removeItem(id){
+  data = data.filter(x => x.id !== id);
+  save();
+  render();
+}
+
+function render(){
+  const filter = $("typeFilter").value;
+  const q = $("search").value.toLowerCase().trim();
+  const filtered = data.filter(x =>
+    (filter === "all" || x.type === filter) &&
+    (x.category.toLowerCase().includes(q) || x.note.toLowerCase().includes(q))
+  );
+
+  const income = data.filter(x => x.type==="income").reduce((a,b)=>a+b.amount,0);
+  const expense = data.filter(x => x.type==="expense").reduce((a,b)=>a+b.amount,0);
+  const balance = income - expense;
+
+  $("incomeVal").textContent = money(income);
+  $("expenseVal").textContent = money(expense);
+  $("balanceVal").textContent = money(balance);
+  $("countVal").textContent = data.length;
+  $("chartTotal").textContent = money(expense);
+
+  const list = $("list");
+  list.innerHTML = filtered.length ? "" : `<div class="empty">Gösterilecek işlem yok.</div>`;
+  filtered.forEach(item => {
+    const sign = item.type === "income" ? "+" : "-";
+    const color = item.type === "income" ? "green" : "red";
+    list.insertAdjacentHTML("beforeend", `
+      <div class="item">
+        <div>
+          <b>${item.category}</b>
+          <div class="meta">${item.type === "income" ? "Gelir" : "Gider"} • ${item.date} • ${item.note}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="amount ${color}">${sign}${money(item.amount)}</div>
+          <button class="small" style="border:0;background:transparent;color:#dc2626;cursor:pointer" onclick="removeItem('${item.id}')">Sil</button>
+        </div>
+      </div>
+    `);
+  });
+
+  const exp = data.filter(x => x.type==="expense");
+  const categories = ["Kira","Market","Ulaşım","Yeme-İçme","Diğer"];
+  const colors = ["#2563eb","#8b5cf6","#f59e0b","#10b981","#f43f5e"];
+  const totals = categories.map(c => exp.filter(x => x.category===c).reduce((a,b)=>a+b.amount,0));
+  const totalExp = totals.reduce((a,b)=>a+b,0) || 1;
+
+  let start = 0;
+  const slices = totals.map((v, i) => {
+    const percent = (v/totalExp)*100;
+    const end = start + percent;
+    const s = `${colors[i]} ${start}% ${end}%`;
+    start = end;
+    return s;
+  }).join(", ");
+  document.querySelector(".donut").style.background = `conic-gradient(${slices})`;
+
+  $("legend").innerHTML = categories.map((c,i)=>`
+    <div class="legend-row">
+      <div><span class="dot" style="background:${colors[i]}"></span>${c}</div>
+      <div>${(totals[i]/totalExp*100).toFixed(1)}%</div>
+    </div>
+  `).join("");
+}
+</script>
+</body>
+</html>
